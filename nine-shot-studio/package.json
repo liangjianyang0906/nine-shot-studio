@@ -1,0 +1,13 @@
+{
+  "name": "nine-shot-studio",
+  "version": "13.0.0",
+  "private": true,
+  "description": "品牌创意工作台 · 九镜视频和批量图片",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && node preview.mjs",
+    "test": "node build.mjs && node smoke.mjs"
+  }
+}
