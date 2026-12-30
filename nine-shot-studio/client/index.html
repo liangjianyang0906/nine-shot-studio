@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#101113">
+  <title>品牌创意工作台 · 九镜视频与批量图片</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="board.css">
+  <link rel="stylesheet" href="reference.css">
+  <script src="workflow.js" defer></script>
+  <script src="viewer.js" defer></script>
+  <script type="module" src="studio.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg aria-hidden="true" viewBox="29 11 228 47" overflow="hidden">
+        <defs><filter id="ink" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="0 0 0 0 0.96 0 0 0 0 0.58 0 0 0 0 0.54 3 -3 0 0 0.074"/>
+        </filter></defs>
+        <image href="wordmark.png" width="278" height="127" filter="url(#ink)"/>
+      </svg>
+      深圳市栢博旅游用品有限公司
+    </div>
+    <h1>品牌创意工作台</h1>
+    <span class="readonly">我的项目</span>
+    <div class="actions">
+      <button id="layout" data-icon="grid" disabled aria-pressed="false" aria-controls="studio"><span>画布模式</span></button>
+      <button id="share" data-icon="link" aria-label="复制工作台链接" title="分享工作台，不包含当前草稿"><span>复制工作台链接</span></button>
+      <button id="play" data-icon="play" hidden>查看成片</button>
+      <button id="create" disabled>查看示例</button>
+    </div>
+  </header>
+  <main id="example" hidden>
+    <nav aria-label="画布视图">
+      <button data-mode="video" data-icon="video">视频流程</button>
+      <button data-mode="photo" data-icon="image">图片流程</button>
+      <button data-mode="overview" data-icon="grid">全览</button>
+    </nav>
+    <div id="viewport" aria-label="可缩放工作流画布">
+      <div id="canvas">
+        <svg id="wires" aria-hidden="true"></svg>
+      </div>
+    </div>
+    <div id="mobile"></div>
+    <div class="zoom">
+      <button aria-label="缩小" title="缩小" id="out" data-icon="minus"></button>
+      <button id="percent" aria-label="重置缩放"></button>
+      <button aria-label="放大" title="放大" id="in" data-icon="plus"></button>
+      <button aria-label="适应画布" title="适应画布" id="fit" data-icon="fit"></button>
+    </div>
+    <span class="help">拖动画布平移 · 滚轮缩放 · 点击节点查看详情</span>
+  </main>
+  <main id="studio" inert>
+    <section class="editor">
+      <div class="switch"><button data-branch="video">九镜视频</button><button data-branch="photo">批量图片</button></div>
+      <div class="form">
+        <div class="inline"><h2>图片素材</h2><span id="quantity"></span></div>
+        <div id="assets"></div>
+        <button id="drop">＋ 上传或拖入图片</button>
+        <input type="file" multiple id="files" accept="image/jpeg,image/webp,image/png" hidden>
+        <input type="file" id="replacement" accept="image/jpeg,image/webp,image/png" hidden>
+        <small>首张为产品主体。双击图片放大，点击星标设为主体，拖入新图原位替换。</small>
+        <div id="parameters" role="group" aria-label="工作流参数">
+          <label>品牌<select id="brand"><option>Scandihome山地熊</option><option>OCE GEAR</option></select></label>
+          <div class="fields">
+            <label>目标平台<select id="platform"><option>小红书</option><option>抖音</option><option>淘宝</option><option>天猫</option><option>京东</option><option>Amazon</option><option>Instagram</option><option>YouTube</option><option>TikTok</option><option>X</option><option>Pinterest</option><option>Facebook</option><option>Shopify</option><option>品牌官网</option></select></label>
+            <label>画面比例<select id="ratio"><option>9:16</option><option>16:9</option><option>1:1</option><option value="4:5">4:5</option></select></label>
+          </div>
+          <label id="duration-field"><span>成片时长</span>
+            <select id="duration" aria-label="成片时长（15–20 秒）">
+              <option value="15">15 秒</option><option value="16">16 秒</option><option value="17">17 秒</option>
+              <option value="18" selected>18 秒</option><option value="19">19 秒</option><option value="20">20 秒</option>
+            </select>
+          </label>
+        </div>
+        <button id="reference-open" data-icon="spark" aria-haspopup="dialog" title="载入参考图片或视频，使用 GPT-6.3 ASTRA 反推提示词">参考反推</button>
+        <div class="script-field" id="main-script">
+          <div class="script-heading"><label for="brief">脚本文本</label><button type="button" data-expand>放大编辑</button></div>
+          <textarea id="brief" placeholder="输入创意、场景、人物或粘贴完整脚本" rows="5" maxlength="12000"></textarea>
+          <small id="edit-note"></small>
+        </div>
+        <button id="sample">载入山地熊示例素材与要求</button>
+        <small id="models"></small>
+      </div>
+      <div class="run-area">
+        <div id="job-info">
+          <div id="other-drafts" aria-label="切换本机草稿"></div>
+          <p id="progress" role="status">正在打开工作台…</p>
+          <div id="job-progress" role="progressbar" aria-label="任务进度" hidden><div class="progress-track"></div></div>
+        </div>
+        <button id="plan" disabled>生成九镜脚本</button>
+        <button class="primary" id="run" disabled>开始批量运行</button>
+        <small>公司统一付费 · 项目保存在当前浏览器</small>
+      </div>
+    </section>
+    <section class="results">
+      <div class="inline"><h2 id="result-title"></h2><button id="new">新建项目</button></div>
+      <div id="output"></div>
+      <div id="shots"></div>
+    </section>
+    <section id="board" aria-label="自动化工作流画布" hidden>
+      <div id="flow-bar"></div>
+      <div id="flow-view" tabindex="0" aria-label="拖动空白处平移，滚轮缩放，拖动节点调整位置">
+        <div id="flow-canvas"><svg id="flow-links" aria-hidden="true"></svg></div>
+        <div id="flow-marquee" aria-hidden="true" hidden></div>
+      </div>
+      <div id="flow-base">
+        <div class="flow-tools" aria-label="画布缩放">
+          <button data-zoom="out" data-icon="minus" aria-label="缩小画布"></button>
+          <button data-zoom="actual" title="原始大小" id="scale-label">100%</button>
+          <button data-zoom="in" data-icon="plus" aria-label="放大画布"></button>
+          <button data-zoom="fit" data-icon="fit" title="适应画布" aria-label="适应画布"></button>
+        </div>
+        <div class="flow-tools" aria-label="定位工作流">
+          <button data-zoom="start">策划</button><button data-zoom="rows">九图</button>
+          <button data-zoom="movie">成片</button>
+          <button data-zoom="reset" title="恢复节点的默认位置">重排</button>
+        </div>
+        <div class="flow-tools" aria-label="节点编辑">
+          <button id="node-delete" title="Ctrl 拖动框选，按 Delete 删除" aria-keyshortcuts="Delete Backspace" disabled>删除</button>
+          <button id="node-undo" title="撤销上次删除 (Ctrl+Z)" aria-keyshortcuts="Control+Z Meta+Z" disabled>撤销</button>
+          <button id="node-restore" title="补回全部流程节点和连线，已移除的素材请用撤销恢复" hidden>补回节点</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span id="status"></span>
+    <span id="meta"></span>
+    <span id="version">版本 __VERSION__</span>
+  </footer>
+  <dialog id="details" aria-labelledby="heading">
+    <section class="dialog-title">
+      <h2 id="heading"></h2>
+      <button id="close" data-icon="close" aria-label="关闭"></button>
+    </section>
+    <div id="body"></div>
+    <section class="steps">
+      <button id="prev">上一个</button>
+      <span id="counter"></span>
+      <button id="next">下一个</button>
+    </section>
+  </dialog>
+  <div role="status" id="toast" hidden></div>
+  <dialog id="reference-dialog" aria-labelledby="reference-heading">
+    <div class="dialog-title">
+      <h2 id="reference-heading">参考反推</h2>
+      <span>GPT-6.3 ASTRA</span>
+      <button id="reference-close" data-icon="close" aria-label="关闭参考反推"></button>
+    </div>
+    <div class="ref-columns">
+      <section class="ref-input">
+        <div class="ref-row"><strong>参考图片或视频</strong><button id="reference-clear" hidden>移除</button></div>
+        <input type="file" id="reference-file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime,.mov,.m4v" hidden>
+        <button id="reference-drop" aria-label="选择参考图片或视频">
+          <span id="reference-empty" data-icon="image"><b>点击选择或拖入一个文件</b><small>JPG、PNG、WebP、MP4、WebM 等</small></span>
+          <img id="reference-view" alt="参考画面" hidden>
+        </button>
+        <div id="reference-frames" aria-label="按时间排列的参考帧" hidden></div>
+        <div class="ref-row"><span id="reference-source">仅用于分析，不占用 20 张产品素材名额</span><button id="reference-change" hidden>更换</button></div>
+        <p class="ref-hint">视频在本机抽取最多 9 帧，按时间分析画面变化。原视频和音频留在本机。</p>
+        <button id="reference-analyze" disabled>开始反推</button>
+      </section>
+      <section class="ref-output">
+        <div class="ref-modes" role="group" aria-label="使用方式">
+          <button id="reference-prompt" aria-pressed="true">反推提示词</button>
+          <button id="reference-style" aria-pressed="false">模仿风格</button>
+        </div>
+        <div id="reference-options" hidden>
+          <label><input type="checkbox" value="style" checked>视觉风格</label>
+          <label><input type="checkbox" value="composition" checked>构图机位</label>
+          <label><input type="checkbox" value="lighting" checked>光影色彩</label>
+          <label><input type="checkbox" value="scene" checked>场景氛围</label>
+          <label><input type="checkbox" value="motion" checked>动作运镜</label>
+        </div>
+        <p class="ref-hint" id="reference-context"></p>
+        <textarea id="reference-result" aria-label="可编辑的参考提示词" maxlength="3000" placeholder="分析后在这里编辑提示词。切换到「模仿风格」可以单独选取构图、光影等要素。" disabled></textarea>
+        <div class="ref-row"><span class="ref-hint">保留原脚本，产品以主体图为准</span><span id="reference-count">0 / 3000</span></div>
+      </section>
+    </div>
+    <div class="ref-footer">
+      <span id="reference-status" role="status"></span>
+      <button id="reference-copy" disabled>复制</button>
+      <button class="primary" id="reference-apply" disabled>追加到脚本</button>
+    </div>
+  </dialog>
+  <dialog id="text-editor" aria-labelledby="edit-heading">
+    <div class="dialog-title"><h2 id="edit-heading">脚本文本</h2><button type="button" data-icon="close" aria-label="关闭文字编辑"></button></div>
+    <textarea aria-labelledby="edit-heading"></textarea>
+    <div class="steps"><span id="edit-count"></span><button type="button" class="primary">完成编辑</button></div>
+  </dialog>
+  <dialog id="shot-editor" aria-label="编辑单张脚本">
+    <div class="dialog-title"><h2>编辑脚本</h2><button data-icon="close" aria-label="关闭编辑"></button></div>
+  </dialog>
+  <dialog id="movie-player" aria-label="播放当前成片">
+    <div class="dialog-title"><h2>九镜成片</h2><button data-icon="close" aria-label="关闭播放器"></button></div>
+  </dialog>
+  <dialog id="magnifier" aria-labelledby="large-title">
+    <div class="dialog-title">
+      <h2 id="large-title"></h2>
+      <span id="large-size"></span>
+      <a id="large-save" download>下载</a>
+      <button id="large-close" aria-label="关闭大图" data-icon="close"></button>
+    </div>
+    <div id="large-view"><img alt="" draggable="false"></div>
+    <div id="large-bar">
+      <button id="large-prev" aria-label="上一张" title="上一张 (←)">‹</button>
+      <span id="large-number"></span>
+      <button id="large-next" aria-label="下一张" title="下一张 (→)">›</button>
+      <div class="flow-tools">
+        <button data-zoom="out" aria-label="缩小图片" data-icon="minus"></button>
+        <button data-zoom="actual" aria-label="原始尺寸" title="原始尺寸" id="large-percent"></button>
+        <button data-zoom="in" aria-label="放大图片" data-icon="plus"></button>
+        <button data-zoom="fit" aria-label="适应窗口" title="适应窗口" data-icon="fit"></button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
